@@ -645,6 +645,50 @@ select.input{appearance:none;-webkit-appearance:none;padding-right:40px;backgrou
 .nf b{font-family:var(--f-mono);font-size:13px;color:var(--accent-text);letter-spacing:.1em}
 .nf h1{font-size:clamp(34px,6vw,52px)}
 .nf p{color:var(--muted);max-width:44ch}
+/* ---------- testimonials ---------- */
+.tstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:hidden}
+.tstats div{display:flex;flex-direction:column;gap:2px;padding:16px 18px}
+.tstats div+div{border-left:1px solid var(--line)}
+.tstats b{font-family:var(--f-mono);font-weight:500;font-size:28px;line-height:1.1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.schools{display:flex;flex-direction:column;gap:12px;counter-reset:none}
+.school{padding:18px 0;display:flex;flex-direction:column;gap:14px;overflow:hidden}
+.school__head{display:grid;grid-template-columns:34px minmax(0,1fr);gap:4px 10px;align-items:baseline;padding:0 20px}
+.school__n{font-family:var(--f-mono);font-size:13px;font-weight:500;color:var(--accent-text);letter-spacing:.04em}
+.school h3{font-size:19px;line-height:1.25}
+.school__meta{grid-column:2;font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+.strip{display:flex;gap:8px;overflow-x:auto;padding:0 20px;scroll-snap-type:x proximity;scroll-padding:0 20px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.strip::-webkit-scrollbar{display:none}
+.tile{flex:none;width:120px;aspect-ratio:3/4;border-radius:12px;overflow:hidden;position:relative;background:var(--surface-2);scroll-snap-align:start;cursor:pointer;padding:0;border:0;transition:transform .15s}
+.tile:hover{transform:translateY(-2px)}
+.tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tile__play{position:absolute;left:8px;bottom:8px;display:inline-flex;align-items:center;gap:5px;padding:4px 9px 4px 7px;border-radius:999px;background:rgba(8,14,18,.72);color:#fff;font-family:var(--f-mono);font-size:11.5px;line-height:1.2}
+.tile__play .icon{width:11px;height:11px}
+.tile--v::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 2px var(--accent);pointer-events:none}
+.tlink{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;padding:16px 18px 16px 16px;transition:border-color .15s}
+.tlink:hover{border-color:color-mix(in srgb,var(--accent) 50%,var(--line))}
+.tlink__pics{display:flex;margin-bottom:12px}
+.tlink__pics img{width:46px;height:46px;border-radius:50%;object-fit:cover;border:2.5px solid var(--surface);background:var(--surface-2)}
+.tlink__pics img+img{margin-left:-12px}
+.tlink b{font-family:var(--f-display);font-size:18px;font-weight:600;letter-spacing:-.01em;display:block}
+.tlink p{color:var(--muted);font-size:14.5px;margin-top:2px}
+.tlink>.icon{color:var(--muted)}
+.lb{position:fixed;inset:0;z-index:160;background:#05090B;color:#F2F5F6;display:flex;flex-direction:column;animation:fade .18s ease}
+.lb__head{display:flex;align-items:center;gap:12px;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 12px max(16px,env(safe-area-inset-left,0px))}
+.lb__title{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.lb__title .label{color:rgba(242,245,246,.6)}
+.lb__title b{font-family:var(--f-display);font-weight:600;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lb .roundx{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.16);color:#fff}
+.lb__stage{flex:1;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;padding:0 12px;touch-action:pan-y}
+.lb__stage img,.lb__stage video{max-width:100%;max-height:100%;border-radius:14px;display:block;background:#000}
+.lb__nav{position:absolute;top:50%;transform:translateY(-50%);width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.12);color:#fff;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.lb__nav:hover{background:rgba(255,255,255,.22)}
+.lb__nav[disabled]{opacity:0;pointer-events:none}
+.lb__nav--prev{left:max(12px,env(safe-area-inset-left,0px))}.lb__nav--prev .icon{transform:rotate(180deg)}
+.lb__nav--next{right:max(12px,env(safe-area-inset-right,0px))}
+.lb__foot{display:flex;justify-content:center;gap:6px;padding:16px 16px calc(18px + env(safe-area-inset-bottom,0px))}
+.lb__dot{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.28)}
+.lb__dot[aria-current]{background:var(--accent);width:20px;border-radius:999px}
+@media (max-width:599px){.lb__nav{display:none}}
 .view{animation:fade .25s ease}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -715,6 +759,7 @@ const P = {
   menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',
   close:'<path d="M6 6l12 12M18 6 6 18"/>',
   arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',
+  chev:'<path d="m9 5 7 7-7 7"/>',
   chev:'<path d="m6 9 6 6 6-6"/>',
   pin:'<path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/>',
   ig:'<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5v.01"/>',
@@ -846,6 +891,7 @@ en:{
   yourLoc:'Your location', mapFb:'Live map loads on safast.app',
   cTitle:'Community action', cSub:'Local clean-ups, recovery efforts and climate resilience.',
   partners:'Partnerships', partnersD:'What experts and partners say about SAFAST.', partnersCta:'Interested in partnering with SAFAST? Email us at', updates:'Community updates', noUpdates:'No updates at the moment.', start:'Start or share an effort', startD:'Organize a clean-up, share resources or report a hazard.', post:'Post',
+  testi:'Testimonials', tTitle:'Students across Rwanda tried SAFAST', tSub:'Students at 14 secondary schools in Rwanda tested SAFAST on their phones. Here are photos and short videos from each school.', tSchools:'Schools', tVideos:'Videos', tPhotos:'Photos', tList:'Secondary schools in Rwanda', tListD:'Tap a photo or video to open it.', tMeta:(p,v)=>[p?`${p} photo${p>1?'s':''}`:'',v?`${v} video${v>1?'s':''}`:''].filter(Boolean).join(' · '), tPhotoOf:n=>`Photo from ${n}`, tVideoOf:n=>`Video from ${n}`, tPrev:'Previous', tNext:'Next', tCtaH:'Bring SAFAST to your school', tCtaP:'We work with teachers and student leaders to run hands-on sessions. Email us to set one up.', tLinkH:'Schools in Rwanda', tLinkP:'Watch students at 14 secondary schools try SAFAST.', tFrom:'From the schools',
   materials:'Useful materials', materialsD:'Printable tools that build disaster awareness at home and in class. Tap one to learn more.', drill:'Drill materials', soonShort:'Coming soon',
   org:'Are you an organization?', orgD:'We are looking for schools, NGOs and local clinics to pilot SAFAST.', register:'Register interest',
   guardian:'Join the Guardian Program', guardianD:'Help us test the app and send feedback before launch.', beta:'Sign up to beta test', emailUs:'Or email',
@@ -933,6 +979,7 @@ ko:{
   yourLoc:'내 위치', mapFb:'실시간 지도는 safast.app에서 표시됩니다',
   cTitle:'지역 행동', cSub:'지역 정화 활동, 복구 지원, 기후 회복력.',
   updates:'커뮤니티 소식', noUpdates:'아직 소식이 없습니다.', start:'활동 시작·공유하기', startD:'정화 활동을 모으거나 자원을 나누거나 위험을 제보하세요.', post:'글쓰기',
+  testi:'사용 후기', tTitle:'르완다 학생들이 SAFAST를 사용해 보았습니다', tSub:'르완다 14개 중등학교 학생들이 휴대폰으로 SAFAST를 직접 사용해 보았습니다. 학교별 사진과 짧은 영상을 확인하세요.', tSchools:'학교', tVideos:'영상', tPhotos:'사진', tList:'르완다 중등학교', tListD:'사진이나 영상을 누르면 크게 볼 수 있습니다.', tMeta:(p,v)=>[p?`사진 ${p}장`:'',v?`영상 ${v}개`:''].filter(Boolean).join(' · '), tPhotoOf:n=>`${n} 사진`, tVideoOf:n=>`${n} 영상`, tPrev:'이전', tNext:'다음', tCtaH:'우리 학교에도 SAFAST를', tCtaP:'교사, 학생 리더와 함께 직접 체험하는 시간을 운영합니다. 이메일로 신청해 주세요.', tLinkH:'르완다의 학교들', tLinkP:'14개 중등학교 학생들이 SAFAST를 사용하는 모습을 보세요.', tFrom:'학교 이야기',
   materials:'유용한 자료', materialsD:'가정과 교실에서 재난 인식을 높이는 출력용 자료입니다.', drill:'훈련 자료', soonShort:'공개 예정',
   org:'기관이신가요?', orgD:'SAFAST 시범 운영에 함께할 학교, NGO, 지역 의료기관을 찾고 있습니다.', register:'관심 등록',
   guardian:'가디언 프로그램 참여', guardianD:'출시 전 앱을 테스트하고 피드백을 보내주세요.', beta:'베타 테스트 신청', emailUs:'또는 이메일',
@@ -1171,7 +1218,8 @@ async function bootLocation(){
   const st=await locPermission();
   if(st==='granted'){locate(true);return}
   if(st==='denied'){S.locDenied=true;return}
-  if(!store.get('locAsked',false)) setTimeout(askLocation,700);
+  // Not on the testimonials page (often opened from a shared link), and never over an open viewer.
+  if(!store.get('locAsked',false)) setTimeout(()=>{if(cur().name!=='testimonials'&&!ov().innerHTML) askLocation()},700);
 }
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&S.loc&&(!S.locAt||Date.now()-S.locAt>15*6e4)) locPermission().then(st=>{if(st==='granted') locate(true)}) });
 const deg=c=>c==null?'–':Math.round(S.unit==='f'?c*9/5+32:c);
@@ -2039,7 +2087,7 @@ function parse(path){
   let m;
   if((m=path.match(/^\/disasters\/([a-z0-9-]+)$/))) return DISASTERS.some(d=>d.slug===m[1])?{name:'disasters',slug:m[1],tab:'disasters'}:{name:'404'};
   for(const k of NAV) if(PATH[k]===path) return {name:k,tab:k};
-  const X={'/login':'login','/signup':'signup','/privacy':'privacy','/terms':'terms'}[path]; if(X) return {name:X,tab:X==='login'||X==='signup'?'profile':''};
+  const X={'/login':'login','/signup':'signup','/privacy':'privacy','/terms':'terms','/testimonials':'testimonials'}[path]; if(X) return {name:X,tab:X==='login'||X==='signup'?'profile':X==='testimonials'?'community':''};
   return {name:'404'};
 }
 const cur=()=>parse(current);
@@ -2486,11 +2534,76 @@ function vCommunity(){
     <section class="section"><div class="section__head"><div><h2>${t('materials')}</h2><p>${t('materialsD')}</p></div></div>
       <h3 class="label" style="margin-top:4px">${t('drill')}</h3>
       <div class="mats">${mats}</div></section>
+    <section class="section"><div class="section__head"><h2>${t('tFrom')}</h2></div>${testiLink()}</section>
     <section class="section"><div class="section__head"><div><h2>${t('partners')}</h2><p>${t('partnersD')}</p></div></div>
       <div class="quotes">${PARTNER_QUOTES.map(q=>`<figure class="card quote"><span class="quote__mark" aria-hidden="true">“</span><blockquote>${esc(q.text)}</blockquote><figcaption><div class="quote__who"><b>${esc(q.name)}</b><span>${esc(q.role)}</span></div>${q.logo?`<img class="quote__logo" src="${q.logo}" alt="${esc(q.org||'')}">`:''}</figcaption></figure>`).join('')}</div>
       <p class="note">${t('partnersCta')} <a href="mailto:${CONTACT.email}">${CONTACT.email}</a></p></section>
   </div>`;
 }
+/* ================= testimonials ================= */
+// Media lives in /assets/testimonials/sNN/ — pN.webp (+ pN-t.webp thumb), vN.mp4 (+ vN-poster.webp). p = photo count, v = video lengths in seconds.
+const SCHOOLS=[
+  {name:"Sunrise Highschool",p:1,v:[8]},
+  {name:"École Agriculture de Kisaro",p:3,v:[]},
+  {name:"Groupe Scolaire Musasa",p:4,v:[11,8]},
+  {name:"Byimana School of Sciences",p:2,v:[4]},
+  {name:"Kabarondo Vision Junior School",p:4,v:[6]},
+  {name:"ES Cyinzovu",p:4,v:[7]},
+  {name:"APEKA College School",p:1,v:[8]},
+  {name:"Ecole des Sciences",p:2,v:[11]},
+  {name:"Rubengera TVET School",p:2,v:[]},
+  {name:"Muyange Secondary School",p:4,v:[5,6]},
+  {name:"Bishyiga Secondary School",p:2,v:[7]},
+  {name:"Groupe Scolaire Gitebe",p:2,v:[8]},
+  {name:"APADE",p:4,v:[13,8]},
+  {name:"Groupe Scolaire Mushubati",p:2,v:[7,13]}
+];
+const TDIR=i=>`/assets/testimonials/s${String(i+1).padStart(2,'0')}/`;
+function schoolMedia(i){
+  const s=SCHOOLS[i], d=TDIR(i);
+  return [...s.v.map((dur,k)=>({t:'v',src:`${d}v${k+1}.mp4`,thumb:`${d}v${k+1}-poster.webp`,dur})),
+          ...Array.from({length:s.p},(_,k)=>({t:'p',src:`${d}p${k+1}.webp`,thumb:`${d}p${k+1}-t.webp`}))];
+}
+const fmtDur=s=>`0:${String(s).padStart(2,'0')}`;
+function vTestimonials(){
+  const nV=SCHOOLS.reduce((a,s)=>a+s.v.length,0), nP=SCHOOLS.reduce((a,s)=>a+s.p,0);
+  const cards=SCHOOLS.map((s,i)=>{
+    const tiles=schoolMedia(i).map((m,k)=>`<button class="tile${m.t==='v'?' tile--v':''}" data-action="lb" data-v="${i}:${k}" aria-label="${esc(m.t==='v'?t('tVideoOf',s.name):t('tPhotoOf',s.name))}"><img src="${m.thumb}" alt="" loading="lazy" decoding="async">${m.t==='v'?`<span class="tile__play">${ic('play')}${fmtDur(m.dur)}</span>`:''}</button>`).join('');
+    return `<article class="card school"><div class="school__head"><span class="school__n">${String(i+1).padStart(2,'0')}</span><h3>${esc(s.name)}</h3><span class="school__meta">${t('tMeta',s.p,s.v.length)}</span></div><div class="strip">${tiles}</div></article>`;
+  }).join('');
+  return `<div class="page view">
+    <a class="back" href="/community" data-link>${ic('arrow')}${t('community')}</a>
+    <div class="pagehead" style="margin-top:-24px"><span class="label">${t('testi')}</span><h1>${t('tTitle')}</h1><p>${t('tSub')}</p></div>
+    <section class="card tstats" aria-label="${t('testi')}"><div><b>${SCHOOLS.length}</b><span class="label">${t('tSchools')}</span></div><div><b>${nV}</b><span class="label">${t('tVideos')}</span></div><div><b>${nP}</b><span class="label">${t('tPhotos')}</span></div></section>
+    <section class="section"><div class="section__head"><div><h2>${t('tList')}</h2><p>${t('tListD')}</p></div></div>
+      <div class="schools">${cards}</div></section>
+    <section class="band"><h2>${t('tCtaH')}</h2><p>${t('tCtaP')}</p><div class="row"><a class="btn btn--primary" href="mailto:${CONTACT.email}?subject=${encodeURIComponent('SAFAST school session')}">${ic('mail')}${CONTACT.email}</a></div></section>
+  </div>`;
+}
+function testiLink(){
+  const pics=[12,9,4,5].map(i=>`<img src="${TDIR(i)}p1-t.webp" alt="" loading="lazy">`).join('');
+  return `<a class="card tlink" href="/testimonials" data-link><div><div class="tlink__pics">${pics}</div><b>${t('tLinkH')}</b><p>${t('tLinkP')}</p></div>${ic('arrow')}</a>`;
+}
+function openLB(si,k){
+  const s=SCHOOLS[si], list=schoolMedia(si); if(!s||!list[k]) return;
+  S.lb={si,k};
+  const m=list[k];
+  const media=m.t==='v'
+    ?`<video src="${m.src}" poster="${m.thumb}" controls autoplay playsinline preload="metadata" aria-label="${esc(t('tVideoOf',s.name))}"></video>`
+    :`<img src="${m.src}" alt="${esc(t('tPhotoOf',s.name))}">`;
+  ov().innerHTML=`<div class="lb" role="dialog" aria-modal="true" aria-label="${esc(s.name)}">
+    <header class="lb__head"><div class="lb__title"><span class="label mono">${String(si+1).padStart(2,'0')} · ${k+1} / ${list.length}</span><b>${esc(s.name)}</b></div><button class="roundx" data-action="close" aria-label="${t('close')}">${ic('close')}</button></header>
+    <div class="lb__stage">${media}
+      <button class="lb__nav lb__nav--prev" data-action="lb-step" data-v="-1" aria-label="${t('tPrev')}" ${k===0?'disabled':''}>${ic('chev')}</button>
+      <button class="lb__nav lb__nav--next" data-action="lb-step" data-v="1" aria-label="${t('tNext')}" ${k===list.length-1?'disabled':''}>${ic('chev')}</button></div>
+    <div class="lb__foot">${list.length>1?list.map((_,j)=>`<span class="lb__dot"${j===k?' aria-current="true"':''}></span>`).join(''):''}</div></div>`;
+  document.body.style.overflow='hidden';
+  const st=ov().querySelector('.lb__stage'); let x0=null;
+  st.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});
+  st.addEventListener('touchend',e=>{if(x0==null) return; const dx=e.changedTouches[0].clientX-x0; x0=null; if(Math.abs(dx)>50) stepLB(dx<0?1:-1)});
+  ov().querySelector('.roundx').focus({preventScroll:true});
+}
+function stepLB(d){if(!S.lb||!ov().querySelector('.lb')) return; const n=S.lb.k+d; if(n>=0&&n<schoolMedia(S.lb.si).length) openLB(S.lb.si,n)}
 function v404(){return `<div class="page view"><div class="nf"><b>ERROR 404</b><h1>${t('nfTitle')}</h1><p>${t('nfD')}</p><a class="btn btn--primary" href="/" data-link>${t('goHome')}</a></div></div>`}
 
 /* ================= render ================= */
@@ -2508,10 +2621,10 @@ function chrome(r){
 function render(scroll){
   const r=cur(); chrome(r);
   const v=document.getElementById('view');
-  const map={home:vHome,education:vEducation,disasters:()=>vDisasters(r.slug),map:vMap,community:vCommunity,profile:vProfile,login:vLogin,signup:vSignup,privacy:()=>vLegal('privacy'),terms:()=>vLegal('terms'),'404':v404};
+  const map={home:vHome,education:vEducation,disasters:()=>vDisasters(r.slug),map:vMap,community:vCommunity,testimonials:vTestimonials,profile:vProfile,login:vLogin,signup:vSignup,privacy:()=>vLegal('privacy'),terms:()=>vLegal('terms'),'404':v404};
   v.innerHTML=(map[r.name]||v404)();
   const tt=document.getElementById('toptools'); if(tt) tt.innerHTML=r.name==='home'?`<button class="iconbtn" data-action="speak" aria-label="${t('readAloud')}">${ic('speaker')}</button><button class="iconbtn" data-action="settings" aria-label="${t('settings')}">${ic('gear')}</button>`:'';
-  const nm={home:'',education:t('education'),disasters:t('disasters'),map:t('map'),community:t('community'),profile:t('profile'),login:t('signIn'),signup:t('createAcc'),privacy:t('privacy'),terms:t('terms'),'404':t('nfTitle')}[r.name];
+  const nm={home:'',education:t('education'),disasters:t('disasters'),map:t('map'),community:t('community'),testimonials:t('testi'),profile:t('profile'),login:t('signIn'),signup:t('createAcc'),privacy:t('privacy'),terms:t('terms'),'404':t('nfTitle')}[r.name];
   document.title=nm?`${nm} · SAFAST`:'SAFAST';
   if(r.name==='map') requestAnimationFrame(initMap); else if(mapObj){try{mapObj.remove()}catch(e){} mapObj=null}
   if(scroll){ if(r.slug&&r.name==='disasters'){const el=document.getElementById(r.slug); el&&el.scrollIntoView({block:'center'})} else window.scrollTo({top:0}); v.focus({preventScroll:true}); }
@@ -2598,6 +2711,8 @@ document.addEventListener('click',e=>{
     case 'tts-rate': ttsRate(); break;
     case 'tts-text': ttsText(); break;
     case 'doc': openDoc(v); break;
+    case 'lb': {const [si,k]=v.split(':').map(Number); openLB(si,k); break}
+    case 'lb-step': stepLB(+v); break;
     case 'scope': S.gdAll=false; S.gdFocus=null; S.mapScope=v; render(false); break;
     case 'gd-map': mapToEvent(v); break;
     case 'sh-focus': focusShelter(+v,true); break;
@@ -2620,7 +2735,7 @@ document.addEventListener('click',e=>{
   }
 });
 document.addEventListener('error',e=>{const im=e.target; if(im&&im.tagName==='IMG'&&im.closest('.cover--img,.mat__thumb')) im.remove()},true);
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ov().innerHTML) closeOverlay()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ov().innerHTML) closeOverlay(); else if(ov().querySelector('.lb')&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();stepLB(e.key==='ArrowLeft'?-1:1)}});
 document.addEventListener('change',e=>{
   const el=e.target;
   if(el.name==='role'&&el.closest('#f-signup')){S.signupRole=el.value;el.closest('#f-signup').dataset.role=el.value}
