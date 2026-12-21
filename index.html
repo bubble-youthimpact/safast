@@ -468,7 +468,11 @@ html[lang=ko] p,html[lang=ko] .note{word-break:keep-all}
 .shtag .icon{width:13px;height:13px}
 .shbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:2px}
 .shbtns .btn{padding:0 12px;min-width:0;height:44px}
-.ap-shelter{background:var(--ok)}
+  .ap-shelter{background:var(--ok)}
+  .ap-shelter.ap-site{background:var(--surface);color:var(--ok);border:2px solid var(--ok)}
+  .shelter--site .shelter__ico{background:var(--surface-2);color:var(--muted)}
+  .shnote{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:12px;background:var(--ok-soft,var(--surface-2));color:var(--ink);font-size:14px;line-height:1.4}
+  .shnote .icon{width:18px;height:18px;flex:none;color:var(--ok)}
 .ap-shelter.is-on{transform:scale(1.25);box-shadow:0 0 0 5px color-mix(in srgb,var(--ok) 30%,transparent),0 3px 8px rgba(0,0,0,.3)}
 .inline-link{color:var(--accent-text);font-weight:600;text-decoration:underline;text-underline-offset:2px}
 .quotes{display:flex;flex-direction:column;gap:12px}
@@ -873,9 +877,9 @@ en:{
   ePwReq:'Enter your password.', welcome:'Signed in', eName:'Enter your name.', eMatch:'Passwords don’t match.', eSelf:'Use someone else’s email, not your own.', eAgree:'Please agree to the Privacy Policy and Terms.',
   accCreated:'Account created', added:'Added', removed:'Removed', resetSent:'Check your email for a reset link.', forgotTitle:'Reset password', forgotD:'Enter your account email and we’ll send a link to set a new password.', sendReset:'Send reset link',
   copied:'Copied', verifySent:'Verification email sent', verifiedOk:'Email verified', notYet:'Not verified yet. Check your inbox.',
-  shTitle:'Evacuation centers near you', shSub:'Shelters open now, from FEMA and the American Red Cross.', shOpen:'Open', shFull:'At capacity',
+  shTitle:'Evacuation centers near you',shSub:'Official shelter sites from FEMA and the American Red Cross. Any open right now are listed first.', shSite:'Not open now', shHolds:n=>`Holds up to ${Number(n).toLocaleString()} people`, shSiteNote:'Opens only during emergencies. Check local officials before you go.', shNoneOpen:'No shelters are open near you right now. These sites open when an emergency needs them.', shMore:n=>`Show all ${n}`, shOpen:'Open', shFull:'At capacity',
   shPeople:(p,c)=>`${p.toLocaleString()} / ${c.toLocaleString()} people`, shAccess:'Wheelchair accessible', petsOk:'Pets allowed', noPets:'No pets', directions:'Directions', showOnMap:'Show on map',
-  shNone:'No evacuation centers are open near you', shNoneD:r=>`Shelters open during emergencies. Any that open within ${r} will appear here automatically.`, shRedCross:'Find a shelter on redcross.org',
+shNone:'No shelter sites found near you', shNoneD:r=>`Shelters open during emergencies. Any that open within ${r} will appear here automatically.`, shRedCross:'Find a shelter on redcross.org',
   shErr:'Shelter information is unavailable right now.', shUSOnly:'Evacuation center information is available for the United States.', shExample:'Live shelters load on safast.app. These are examples.',
   shPinL:'Shelter', shPinD:'An evacuation center that is open now.', srcFema:'FEMA shelters',
   step:n=>`Step ${n}`, nDays:n=>`${n}-day`, pilotL:'Pilot', betaL:'Beta', enOnly:'Official message in English',
@@ -1368,18 +1372,38 @@ function sampleGdacs(){
 }
 /* ---- Evacuation centers: FEMA Open Shelters (with the American Red Cross), US only ---- */
 const FEMA_SHELTERS='https://gis.fema.gov/arcgis/rest/services/NSS/OpenShelters/FeatureServer/0/query';
-const SHELTER_RADIUS_MI=75;
+  const SHELTER_RADIUS_MI=75;
+  // Every registered shelter site (open or not) from FEMA's ESF#6 Shelter System, searched closer in
+  const FEMA_SHELTER_SITES='https://gis.fema.gov/arcgis/rest/services/NSS/FEMA_NSS/FeatureServer/5/query';
+  const SITE_RADIUS_MI=25, SHELTER_MAP_MAX=40;
 const RED_CROSS_FIND='https://www.redcross.org/get-help/disaster-relief-and-recovery-services/find-an-open-shelter.html';
-async function fetchShelters(loc){
-  const q=`where=1%3D1&geometry=${loc.lon.toFixed(4)},${loc.lat.toFixed(4)}&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&distance=${SHELTER_RADIUS_MI}&units=esriSRUnit_StatuteMile&outFields=*&returnGeometry=true&outSR=4326&resultRecordCount=200&f=geojson`;
-  try{ return await getJSON(`${FEMA_SHELTERS}?${q}`,12000) }
-  catch(e){ if(!ALERT_RELAY) throw e; return await getJSON(`${ALERT_RELAY}/fema-shelters?${q}`,12000) }
-}
+  const shelterQuery=(loc,mi,n)=>`where=1%3D1&geometry=${loc.lon.toFixed(4)},${loc.lat.toFixed(4)}&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&distance=${mi}&units=esriSRUnit_StatuteMile&outFields=*&returnGeometry=true&outSR=4326&resultRecordCount=${n}&f=geojson`;
+  async function fetchOpenShelters(loc){
+    const q=shelterQuery(loc,SHELTER_RADIUS_MI,200);
+    try{ return await getJSON(`${FEMA_SHELTERS}?${q}`,12000) }
+    catch(e){ if(!ALERT_RELAY) throw e; return await getJSON(`${ALERT_RELAY}/fema-shelters?${q}`,12000) }
+  }
+  async function fetchShelterSites(loc){
+    const q=shelterQuery(loc,SITE_RADIUS_MI,1000);
+    try{ return await getJSON(`${FEMA_SHELTER_SITES}?${q}`,15000) }
+    catch(e){ if(!ALERT_RELAY) throw e; return await getJSON(`${ALERT_RELAY}/fema-shelter-sites?${q}`,15000) }
+  }
+  // Open shelters first (nearest first), then every other registered site nearby
+  async function fetchShelters(loc){
+    const [o,s]=await Promise.allSettled([fetchOpenShelters(loc),fetchShelterSites(loc)]);
+    if(o.status!=='fulfilled'&&s.status!=='fulfilled') throw o.reason||s.reason;
+    const open=o.status==='fulfilled'?sheltersParse(o.value,loc,false):[];
+    const sites=s.status==='fulfilled'?sheltersParse(s.value,loc,true):[];
+    const key=x=>x.id!=null&&x.id!==''?'id'+x.id:`${x.lat.toFixed(4)},${x.lon.toFixed(4)}`;
+    const seen=new Set(open.map(key));
+    const rest=sites.filter(x=>!seen.has(key(x))&&seen.add(key(x)));
+    return [...open,...rest.sort((a,b)=>(b.isOpen-a.isOpen)||a.dist-b.dist)];
+  }
 const yes=v=>/^(y|yes|true|1)$/i.test(String(v||'').trim());
 const TITLE_AB=new Set(['ST','RD','DR','LN','CT','PL','BLVD','HWY','SQ','TRL','PKWY','FWY','CIR','TER','MT','FT','STE','BLDG','JR','SR']);
 const KEEP_UP=new Set(['NRG','YMCA','YWCA','ISD','HS','MS','ES','NW','NE','SW','SE','US','USA','FEMA','VFW','LDS','AME','CME','II','III','IV','PO','RV','UMC','JFK','MLK']);
 const cap=s=>{s=String(s||'');if(s!==s.toUpperCase()) return s;return s.toLowerCase().replace(/[a-z0-9']+/g,w=>{const U=w.toUpperCase();return TITLE_AB.has(U)?w[0].toUpperCase()+w.slice(1):KEEP_UP.has(U)||!/[aeiouy]/i.test(w)&&/[a-z]/.test(w)&&w.length<=4?U:/^\d/.test(w)?w.toUpperCase():w[0].toUpperCase()+w.slice(1)})};
-function sheltersParse(j,loc){
+  function sheltersParse(j,loc,keepAll){
   const F=j.features||[];
   return F.map(f=>{
     const p=f.properties||f.attributes||{}, g=f.geometry;
@@ -1387,8 +1411,9 @@ function sheltersParse(j,loc){
     if(!isFinite(lat)||!isFinite(lon)) return null;
     const v=k=>p[k]!=null?p[k]:p[k.toUpperCase()];
     const status=String(v('shelter_status')||v('shelter_status_code')||'').toUpperCase();
-    if(status&&!/OPEN|ALERT/.test(status)) return null;
-    return {id:v('shelter_id')||v('objectid'),name:cap(v('shelter_name')||'Shelter'),address:cap(v('address')||v('address_1')||''),city:cap(v('city')||''),state:String(v('state')||''),zip:String(v('zip')||''),
+    const isOpen=/OPEN|ALERT|FULL/.test(status);
+    if(!keepAll&&status&&!isOpen) return null;
+    return {isOpen:keepAll?isOpen:true,id:v('shelter_id')||v('objectid'),name:cap(v('shelter_name')||'Shelter'),address:cap(v('address')||v('address_1')||''),city:cap(v('city')||''),state:String(v('state')||''),zip:String(v('zip')||''),
       status:status||'OPEN',cap:+v('evacuation_capacity')||+v('post_impact_capacity')||0,pop:+v('total_population')||0,
       open:cap(v('hours_open')||''),close:cap(v('hours_close')||''),org:cap(v('org_name')||v('org_organization_name')||''),
       pets:String(v('pet_accommodations_desc')||v('pet_accommodations_code')||''),ada:yes(v('ada_compliant')),wheel:yes(v('wheelchair_accessible')),
@@ -1396,20 +1421,23 @@ function sheltersParse(j,loc){
   }).filter(Boolean).sort((a,b)=>a.dist-b.dist);
 }
 function sampleShelters(loc){
-  const mk=(id,name,address,city,dLat,dLon,cap,pop,pets,org)=>({id,name,address,city,state:'DC',zip:'',status:'OPEN',cap,pop,open:'',close:'',org,pets,ada:true,wheel:true,lat:loc.lat+dLat,lon:loc.lon+dLon,dist:kmDist(loc.lat,loc.lon,loc.lat+dLat,loc.lon+dLon)});
+  const mk=(id,name,address,city,dLat,dLon,cap,pop,pets,org,isOpen=true)=>({isOpen,id,name,address,city,state:'DC',zip:'',status:isOpen?'OPEN':'STANDBY',cap,pop,open:'',close:'',org,pets,ada:true,wheel:true,lat:loc.lat+dLat,lon:loc.lon+dLon,dist:kmDist(loc.lat,loc.lon,loc.lat+dLat,loc.lon+dLon)});
   return [mk('ex1','Example High School Shelter','100 Example Ave NW','Washington',.02,.015,300,84,'Pets allowed in crates','American Red Cross'),
-          mk('ex2','Example Recreation Center','2500 Sample St SE','Washington',-.035,.03,150,22,'Service animals only','American Red Cross')].sort((a,b)=>a.dist-b.dist);
+          mk('ex2','Example Recreation Center','2500 Sample St SE','Washington',-.035,.03,150,22,'Service animals only','American Red Cross'),
+          mk('ex3','Example Middle School','800 Placeholder Rd NE','Washington',.028,-.022,250,0,'','American Red Cross',false),
+          mk('ex4','Example Community Church','42 Demo Ln SW','Washington',-.012,-.04,120,0,'','American Red Cross',false)].sort((a,b)=>(b.isOpen-a.isOpen)||a.dist-b.dist);
 }
 const dirLink=s=>`https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lon}`;
 function shelterCard(s,i){
-  const full=s.cap&&s.pop>=s.cap, pct=s.cap?Math.min(100,Math.round(s.pop/s.cap*100)):0;
+    const full=s.isOpen&&s.cap&&s.pop>=s.cap, pct=s.cap?Math.min(100,Math.round(s.pop/s.cap*100)):0;
   const petTxt=s.pets?(/^(n|no)$/i.test(s.pets)?t('noPets'):/^(y|yes)$/i.test(s.pets)?t('petsOk'):cap(s.pets)):'';
-  return `<article class="shelter" id="sh-${i}">
-    <div class="alert__top"><span class="level ${full?'lv-warn':'lv-ok'}">${full?t('shFull'):t('shOpen')}</span><span class="alert__src">${esc(fmtDist(s.dist))}${S.sheltersSample?` · ${t('example')}`:''}</span></div>
+    return `<article class="shelter${s.isOpen?'':' shelter--site'}" id="sh-${i}">
+      <div class="alert__top"><span class="level ${!s.isOpen?'lv-info':full?'lv-warn':'lv-ok'}">${!s.isOpen?t('shSite'):full?t('shFull'):t('shOpen')}</span><span class="alert__src">${esc(fmtDist(s.dist))}${S.sheltersSample?` · ${t('example')}`:''}</span></div>
     <div class="card__head"><span class="shelter__ico">${ic('home')}</span><h3>${esc(s.name)}</h3></div>
     <div class="shelter__main">
       <p class="alert__meta">${esc([s.address,[s.city,s.state].filter(Boolean).join(', ')].filter(Boolean).join(', '))}</p>
-      ${s.cap?`<div class="shcap"><span class="shcap__bar"><i style="width:${pct}%"></i></span><span class="mono">${t('shPeople',s.pop,s.cap)}</span></div>`:''}
+        ${s.cap&&s.isOpen?`<div class="shcap"><span class="shcap__bar"><i style="width:${pct}%"></i></span><span class="mono">${t('shPeople',s.pop,s.cap)}</span></div>`:s.cap?`<p class="note">${t('shHolds',s.cap)}</p>`:''}
+        ${s.isOpen?'':`<p class="note">${t('shSiteNote')}</p>`}
       <div class="shtags">${s.wheel||s.ada?`<span class="shtag">${ic('profile','icon')}${t('shAccess')}</span>`:''}${petTxt?`<span class="shtag">${ic('heart','icon')}${esc(petTxt)}</span>`:''}${s.open?`<span class="shtag">${ic('clock','icon')}${esc(s.open)}${s.close?'–'+esc(s.close):''}</span>`:''}</div>
       ${s.org?`<p class="note">${esc(s.org)}</p>`:''}
       <div class="shbtns"><a class="btn btn--primary btn--sm" href="${dirLink(s)}" target="_blank" rel="noopener">${ic('arrow')}${t('directions')}</a><button class="btn btn--ghost btn--sm" data-action="sh-focus" data-v="${i}">${ic('pin')}${t('showOnMap')}</button></div>
@@ -1422,7 +1450,11 @@ function sheltersBlock(){
   else if(!S.shelters) body=`<div class="empty"><span class="dot" style="background:var(--surface-2);color:var(--muted)">${ic('refresh')}</span><span>${t('loadShelters')}</span></div>`;
   else if(!S.shelters.ok) body=`<div class="empty"><span class="dot" style="background:var(--surface-2);color:var(--muted)">${ic('home')}</span><div><span>${t('shErr')}</span> <a class="inline-link" href="${RED_CROSS_FIND}" target="_blank" rel="noopener">${t('shRedCross')}</a></div></div>`;
   else if(!S.shelters.list.length) body=`<div class="empty"><span class="dot">${ic('check')}</span><div><b style="color:var(--ink)">${t('shNone')}</b><p style="font-size:14px">${t('shNoneD',S.unit==='f'?SHELTER_RADIUS_MI+' mi':Math.round(SHELTER_RADIUS_MI*1.609)+' km')} <a class="inline-link" href="${RED_CROSS_FIND}" target="_blank" rel="noopener">${t('shRedCross')}</a></p></div></div>`;
-  else body=`<div class="shelters">${S.shelters.list.slice(0,8).map(shelterCard).join('')}</div>${S.sheltersSample?`<p class="note">${t('shExample')}</p>`:''}`;
+    else{
+      const L=S.shelters.list, n=S.shAll?Math.min(L.length,SHELTER_MAP_MAX):Math.min(L.length,8);
+      const openN=L.filter(x=>x.isOpen).length;
+      body=`${openN?'':`<div class="shnote">${ic('check','icon')}<span>${t('shNoneOpen')}</span></div>`}<div class="shelters">${L.slice(0,n).map(shelterCard).join('')}</div>${n<Math.min(L.length,SHELTER_MAP_MAX)?`<button class="btn btn--ghost" data-action="sh-more">${t('shMore',Math.min(L.length,SHELTER_MAP_MAX))}</button>`:''}${S.sheltersSample?`<p class="note">${t('shExample')}</p>`:''}`;
+    }
   return `<section class="section" style="gap:12px" id="shelters"><div class="section__head"><div><h2>${t('shTitle')}</h2><p>${t('shSub')}</p></div></div>${body}</section>`;
 }
 function nwsLevel(ev,sev){
@@ -1467,7 +1499,7 @@ async function loadAlerts(){
   const loc=S.loc||DEFAULT_LOC, out=[], src={};
   const jobs=[];
   const country=S.loc?S.country:DEFAULT_LOC.country;
-  if(country==='US') jobs.push(fetchShelters(loc).then(j=>{src.fema='ok';S.shelters={ok:true,list:sheltersParse(j,loc)};S.sheltersSample=false}).catch(()=>{src.fema='err';if(!S.shelters||!S.shelters.ok) S.shelters={ok:false,list:[]}}));
+  if(country==='US')    jobs.push(fetchShelters(loc).then(list=>{src.fema='ok';S.shelters={ok:true,list};S.sheltersSample=false}).catch(()=>{src.fema='err';if(!S.shelters||!S.shelters.ok) S.shelters={ok:false,list:[]}}));
   else {src.fema='na';S.shelters={ok:true,list:[]}}
   if(country==='US') jobs.push(fetchNws(loc).then(j=>{src.nws='ok';out.push(...nwsAlerts(j))}).catch(()=>{src.nws='err'}));
   else src.nws='na';
@@ -2389,7 +2421,8 @@ function focusEvent(key){
   });
 }
 function focusShelter(i,fromList){
-  const s=S.shelters&&S.shelters.list[i]; if(!s) return;
+    const s=S.shelters&&S.shelters.list[i]; if(!s) return;
+    if(!document.getElementById('sh-'+i)){S.shAll=true;render(false);requestAnimationFrame(()=>focusShelter(i,fromList));return}
   document.querySelectorAll('.shelter.is-on').forEach(x=>x.classList.remove('is-on'));
   const card=document.getElementById('sh-'+i); if(card){card.classList.add('is-on'); if(!fromList) card.scrollIntoView({behavior:'smooth',block:'center'})}
   if(fromList){document.getElementById('map')?.scrollIntoView({behavior:'smooth',block:'center'})}
@@ -2463,9 +2496,9 @@ function initGoogleMap(el){
         layer.setStyle(f=>{const c0=String(f.getProperty('Class')||f.getProperty('class')||f.getProperty('polygonlabel')||'');const c=col(/red/i.test(c0)?'warning':/orange/i.test(c0)?'watch':a.level);return {strokeColor:c,strokeWeight:1.5,fillColor:c,fillOpacity:.12,clickable:false}});
       }catch(e){}
     }));
-    const shel=(S.shelters&&S.shelters.list||[]).slice(0,8);
-    mapPins.shelters=shel.map((s,i)=>new Pin(s.lat,s.lon,`<div class="apin ap-shelter">${ic('home')}</div>`,30,s.name,()=>focusShelter(i,false)));
-    const near=pts.filter(a=>a.dist!=null&&a.dist<60), nearSh=shel.filter(s=>s.dist==null||s.dist<15).slice(0,1);
+      const shel=(S.shelters&&S.shelters.list||[]).slice(0,SHELTER_MAP_MAX);
+      mapPins.shelters=shel.map((s,i)=>new Pin(s.lat,s.lon,`<div class="apin ap-shelter${s.isOpen?'':' ap-site apin--sm'}">${ic('home')}</div>`,s.isOpen?30:22,s.name+(s.isOpen?'':' · '+t('shSite')),()=>focusShelter(i,false)));
+      const near=pts.filter(a=>a.dist!=null&&a.dist<60), nearSh=shel.filter(s=>s.dist==null||s.dist<15).slice(0,3);
     near.forEach(a=>bounds.extend({lat:a.lat,lng:a.lon})); nearSh.forEach(s=>bounds.extend({lat:s.lat,lng:s.lon}));
     if(near.length||nearSh.length||fit){
       map.fitBounds(bounds,40);
@@ -2518,10 +2551,10 @@ function initLeafletMap(el){
         if(!fc||!mapObj) return;
         try{LF.geoJSON(fc,{filter:f=>f.geometry&&/Polygon/.test(f.geometry.type),style:f=>{const c=String((f.properties&&(f.properties.Class||f.properties.class||f.properties.polygonlabel))||'');return {color:col(/red/i.test(c)?'warning':/orange/i.test(c)?'watch':a.level),weight:1.5,fillOpacity:.12}}}).addTo(mapObj)}catch(e){}
       }));
-      const shel=(S.shelters&&S.shelters.list||[]).slice(0,8);
-      mapPins.shelters=shel.map((s,i)=>{const m=LF.marker([s.lat,s.lon],{title:s.name,icon:LF.divIcon({className:'',html:`<div class="apin ap-shelter">${ic('home')}</div>`,iconSize:[30,30],iconAnchor:[15,15]})}).addTo(mapObj);m.on('click',()=>focusShelter(i,false));return m});
+      const shel=(S.shelters&&S.shelters.list||[]).slice(0,SHELTER_MAP_MAX);
+      mapPins.shelters=shel.map((s,i)=>{const z=s.isOpen?30:22;const m=LF.marker([s.lat,s.lon],{title:s.name+(s.isOpen?'':' · '+t('shSite')),icon:LF.divIcon({className:'',html:`<div class="apin ap-shelter${s.isOpen?'':' ap-site apin--sm'}">${ic('home')}</div>`,iconSize:[z,z],iconAnchor:[z/2,z/2]})}).addTo(mapObj);m.on('click',()=>focusShelter(i,false));return m});
       const near=pts.filter(a=>a.dist!=null&&a.dist<60);
-      const nearSh=shel.filter(s=>s.dist==null||s.dist<15).slice(0,1);
+const nearSh=shel.filter(s=>s.dist==null||s.dist<15).slice(0,3);
       if(near.length||polys.length||nearSh.length){try{const b=LF.latLngBounds([[loc.lat,loc.lon],...near.map(a=>[a.lat,a.lon]),...nearSh.map(s=>[s.lat,s.lon])]);polys.forEach(p=>b.extend(p.getBounds()));mapObj.fitBounds(b.pad(.2),{maxZoom:14})}catch(e){}}
     }
     setTimeout(()=>{if(!ok&&document.getElementById('map')===el){try{mapObj.remove()}catch(e){} mapObj=null; mapFallback(el)}},20000);
@@ -2723,7 +2756,8 @@ document.addEventListener('click',e=>{
     case 'lb-step': stepLB(+v); break;
     case 'scope': S.gdAll=false; S.gdFocus=null; S.mapScope=v; render(false); break;
     case 'gd-map': mapToEvent(v); break;
-    case 'sh-focus': focusShelter(+v,true); break;
+case 'sh-focus': focusShelter(+v,true); break;
+    case 'sh-more': S.shAll=true; render(false); break;
     case 'refresh-alerts': S.alertsReady=false; render(false); loadAlerts(); break;
     case 'call': if(b.getAttribute('href')==='#'){e.preventDefault();document.getElementById('f-cphone')?.focus()} break;
     case 'logout': Acc.signOut().then(()=>{toast(t('loggedOut'));go('/')}).catch(err=>toast(errText(err))); break;

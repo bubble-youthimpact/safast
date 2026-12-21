@@ -8,6 +8,7 @@
  *   GET /gdacs?eventlist=…&fromDate=…      → GDACS event search (same query as the GDACS API)
  *   GET /gdacs-geometry?eventtype=…&eventid=…&episodeid=…  → GDACS affected-area polygons
  *   GET /fema-shelters?<ArcGIS query>      → FEMA open evacuation shelters
+ *   GET /fema-shelter-sites?<ArcGIS query> → every registered shelter site, open or not
  *
  * Vars (wrangler.toml): ALLOWED_ORIGINS, e.g. "https://safast.app,https://www.safast.app"
  */
@@ -55,6 +56,10 @@ export default {
       // FEMA Open Shelters (ArcGIS query) — the query string is passed through unchanged
       upstream = `https://gis.fema.gov/arcgis/rest/services/NSS/OpenShelters/FeatureServer/0/query${url.search}`;
       ttl = 300;
+    } else if (url.pathname === '/fema-shelter-sites') {
+      // Every registered shelter site, open or not (FEMA ESF#6 Shelter System)
+      upstream = `https://gis.fema.gov/arcgis/rest/services/NSS/FEMA_NSS/FeatureServer/5/query${url.search}`;
+      ttl = 3600;
     } else {
       return new Response('Not found', { status: 404, headers: cors });
     }
